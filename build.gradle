@@ -272,7 +272,7 @@ android {
         }
 
         nightly {
-            applicationId 'app.lawnchair.nightly'
+            applicationId 'app.lawnchair.daynight'
             dimension "channel"
         }
 
