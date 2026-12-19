@@ -1,6 +1,7 @@
 package app.lawnchair.icons
 
 import android.content.Context
+import android.content.res.Configuration
 import android.util.Log
 import app.lawnchair.icons.shape.IconShape
 import app.lawnchair.icons.shape.PathShapeDelegate
@@ -157,7 +158,14 @@ constructor(
             } else {
                 ""
             }
-        val combinedKey = "$appShapeKey:$folderShapeKey:$themedColorsKey"
+        // Icon packs can ship different drawables for light and dark mode.
+        val nightModeKey =
+            if (prefs1.iconPackPackage.get().isNotEmpty()) {
+                context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+            } else {
+                ""
+            }
+        val combinedKey = "$appShapeKey:$folderShapeKey:$themedColorsKey:$nightModeKey"
 
         val appShape =
             if (oldState != null && (oldState.iconShape as? PathShapeDelegate)?.iconShape == currentAppShape) {
