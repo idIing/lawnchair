@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.content.res.Resources
 import android.content.res.XmlResourceParser
 import android.graphics.drawable.Drawable
@@ -27,7 +28,21 @@ import org.xmlpull.v1.XmlPullParserFactory
 
 class CustomIconPack(context: Context, packPackageName: String) : IconPack(context, packPackageName) {
 
-    private val packResources = context.packageManager.getResourcesForApplication(packPackageName)
+    private val packContext = context.createPackageContext(packPackageName, 0)
+    private var packConfiguration: Configuration? = null
+    private lateinit var configuredResources: Resources
+
+    // Follow the current configuration, so packs with light and dark drawables resolve correctly.
+    private val packResources: Resources
+        @Synchronized get() {
+            val configuration = context.resources.configuration
+            if (configuration != packConfiguration) {
+                packConfiguration = Configuration(configuration)
+                configuredResources = packContext.createConfigurationContext(configuration).resources
+            }
+            return configuredResources
+        }
+
     private val componentMap = mutableMapOf<ComponentName, IconEntry>()
     private val calendarMap = mutableMapOf<ComponentName, IconEntry>()
     private val clockMap = mutableMapOf<ComponentName, IconEntry>()
